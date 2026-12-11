@@ -156,7 +156,7 @@ const coursesSchema = z.object({
   intro: text(600, "Bevezető"),
   steps: z.array(z.object({ title: required(80, "Cím"), text: text(1500, "Szöveg") })).max(6),
   styles: z
-    .array(z.object({ title: required(60, "Stílus neve"), text: text(1500, "Szöveg"), teachers: lines(8, 40, "Tanár") }))
+    .array(z.object({ title: required(60, "Óratípus neve"), text: text(1500, "Szöveg"), teachers: lines(8, 40, "Tanár") }))
     .max(20),
   en: translationsSchema.optional(),
 });

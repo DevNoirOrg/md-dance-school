@@ -25,7 +25,7 @@ export default function CoursesEditor({ initial, info }: { initial: CoursesConte
 
   return (
     <div>
-      <PageHeader title="Tanfolyamok" description="Az Órarend oldal fejléce, első lépései és stíluskártyái." />
+      <PageHeader title="Tanfolyamok" description="Az Órarend oldal fejléce, első lépései és óratípus-kártyái." />
       <LanguageEditor value={v} onChange={setV}>
       {(x, setX, locale) => {
         const set = <K extends keyof CoursesContent>(key: K, value: CoursesContent[K]) => setX({ ...x, [key]: value });
@@ -65,7 +65,7 @@ export default function CoursesEditor({ initial, info }: { initial: CoursesConte
           />
         </Card>
 
-        <Card title="Stílusok" description="A „Tanár” mezőbe vesszővel elválasztva írd a neveket.">
+        <Card title="Óratípusok" description="A „Tanár” mezőbe vesszővel elválasztva írd a neveket.">
           <ListEditor
             items={x.styles.map((s, i) => ({ ...s, teachersText: teacherText[i] ?? "" }))}
             onChange={(items) => {
@@ -73,12 +73,12 @@ export default function CoursesEditor({ initial, info }: { initial: CoursesConte
               if (locale === "hu") setTeacherText(items.map((item) => item.teachersText));
             }}
             newItem={() => ({ title: "", text: "", teachers: [], teachersText: "" })}
-            title={(s, i) => s.title || v.styles[i]?.title || "Új stílus"}
-            addLabel="+ Új stílus"
+            title={(s, i) => s.title || v.styles[i]?.title || "Új óratípus"}
+            addLabel="+ Új óratípus"
             max={20}
             render={(s, upd) => (
               <div className="space-y-2">
-                <input aria-label="Stílus neve" className={inputCls} placeholder="Hip-hop" value={s.title} onChange={(e) => upd({ title: e.target.value })} />
+                <input aria-label="Óratípus neve" className={inputCls} placeholder="Hip-hop" value={s.title} onChange={(e) => upd({ title: e.target.value })} />
                 <textarea aria-label="Leírás" rows={3} className={textareaCls} value={s.text} onChange={(e) => upd({ text: e.target.value })} />
                 <input aria-label="Tanár(ok)" className={inputCls} placeholder="Tanár(ok), pl. Dalma, Alex" value={s.teachersText}
                   disabled={locale === "en"}

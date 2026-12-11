@@ -65,6 +65,17 @@ Mind a négy repóra vonatkozik (md-dance-school, md_dance_company, md-studio-re
 - [ ] Képfeltöltés (School, Company) — helyben nem lehetett tesztelni.
 - [ ] Egy-egy próba jelentkezés / üzenet → megjön-e az értesítő e-mail.
 
+## Stúdió bérlés — Forgatás + kuponok (2026. december)
+
+- [ ] **Deploy ELŐTT:** Supabase → SQL Editor: futtasd a bérlés repó `supabase/2026-12-forgatas-kuponok.sql`-ját
+      (nem destruktív, újrafuttatható). Létrehozza a kuponokat (`TANAR100`, `TANAR50`), és az Astoria termekben
+      bekapcsolja a Forgatást 20 000 Ft / órával. Enélkül az új kód hibára fut (foglalás, admin naptár).
+- [ ] Admin → **Termek**: ellenőrizd az Astoria Nagy és Kis teremnél a „Forgatás” pipát és a 20 000 Ft-ot.
+- [ ] Admin → **Szövegek**: ha korábban már mentettetek szöveget, ott az alcím még „…a három óratípus közül” lehet → írd át
+      „négy”-re; a Forgatás kártya szövegét (és angolul) itt lehet finomítani.
+- [ ] Admin → **Kuponok**: a kódok átírhatók / kikapcsolhatók; a tanároknak a két kódot elküldeni.
+- [ ] Próba: egy 50%-os és egy 100%-os kuponos foglalás (a 100%-os jóváhagyás után „fizetve, kuponnal” lesz, számla nélkül).
+
 ## Under Cover — kétnyelvű oldal (magyar / angol)
 
 - [ ] Supabase SQL Editor: futtasd le az Under Cover repó `supabase/2026-10-28-angol.sql` fájlját

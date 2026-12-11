@@ -80,13 +80,6 @@ export default function Footer({ footer, locale = "hu" }: { footer: FooterConten
             </div>
           )}
 
-          <Image
-            src="/canva/payment-methods.png"
-            alt={locale === "en" ? "Accepted payment methods: Barion, VISA, VISA Electron, Mastercard, Maestro, American Express" : "Elfogadott fizetési módok: Barion, VISA, VISA Electron, Mastercard, Maestro, American Express"}
-            width={413}
-            height={50}
-            className="h-auto w-full max-w-[420px]"
-          />
         </motion.div>
 
         {/* Jogi linkek — szétosztva a szélekre */}
