@@ -43,6 +43,11 @@ where nev is null;
 -- ---------------------------------------------------------------------
 alter table mdschool.applications alter column kezdes drop not null;
 
+-- A régi vezeteknev / keresztnev oszlopokat az app már nem tölti ki → nem lehetnek kötelezők
+-- (ez eredetileg kimaradt; a 2026-12-applications-v5.sql ugyanezt pótolja).
+alter table mdschool.applications alter column vezeteknev drop not null;
+alter table mdschool.applications alter column keresztnev drop not null;
+
 
 -- ---------------------------------------------------------------------
 --  ELLENŐRZÉS FUTTATÁS UTÁN

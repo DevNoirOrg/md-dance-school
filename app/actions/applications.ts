@@ -113,7 +113,10 @@ export async function submitClassApplication(raw: ClassApplicationInput): Promis
   if (!checked.ok) return checked;
   const input = checked.data;
   // Csapdamező kitöltve → bot. Úgy teszünk, mintha sikerült volna.
-  if (input.website) return { ok: true };
+  if (input.website) {
+    console.warn("Application form honeypot triggered — application dropped.");
+    return { ok: true };
+  }
 
   // Az órák leírását a szerver állítja össze az adatbázisból (nem bízunk a böngészőben).
   const rooms = await readRooms();
@@ -199,7 +202,10 @@ export async function submitCampApplication(raw: CampApplicationInput): Promise<
   const checked = checkCampApplication(normalizedRaw, camp);
   if (!checked.ok) return checked;
   const input = checked.data;
-  if (input.website) return { ok: true };
+  if (input.website) {
+    console.warn("Application form honeypot triggered — application dropped.");
+    return { ok: true };
+  }
 
   const turnusLabels = camp.turnusok.filter((t) => input.turnus.includes(t.id)).map((t) => `${t.label} (${t.dates})`);
   const englishTurnusLabels = englishCamp.turnusok

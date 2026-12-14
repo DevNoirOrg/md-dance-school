@@ -12,6 +12,8 @@ export async function POST(request: Request) {
   // Egyszerű spam-csapda: a rejtett mezőt ember nem tölti ki.
   const website = (input as { website?: unknown } | null)?.website;
   if (typeof website === "string" && website.trim()) {
+    // naplózzuk, hogy egy elveszett üzenet visszakereshető legyen (a tartalmát nem)
+    console.warn("Contact form honeypot triggered — message dropped.");
     return NextResponse.json({ success: true });
   }
   const { contact, error } = validateContact(input);
@@ -40,6 +42,7 @@ export async function POST(request: Request) {
       console.error("Resend rejected contact email.", { status: response.status, code: result.name, message: result.message });
       return NextResponse.json({ error: "Nem sikerült elküldeni az üzenetet. Kérjük, próbáld újra később." }, { status: 502 });
     }
+    console.info("Contact email sent.", { resendId: result.id });
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error("Contact email request failed.", { name: err instanceof Error ? err.name : "unknown" });

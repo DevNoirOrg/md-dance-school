@@ -89,9 +89,15 @@ export function Honeypot({ value, onChange }: { value: string; onChange: (v: str
   return (
     <input
       type="text"
-      name="website"
+      // Spamcsapda: ember nem látja és nem tölti ki. A név szándékosan nem „website” / „url”,
+      // mert azt egyes böngészők és jelszókezelők automatikusan kitöltik (→ a valódi üzenet elveszne).
+      name="md_hp_7c1"
       tabIndex={-1}
       autoComplete="off"
+      data-lpignore="true"
+      data-1p-ignore="true"
+      data-bwignore="true"
+      data-form-type="other"
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className="absolute -left-[9999px] h-0 w-0 opacity-0"
