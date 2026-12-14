@@ -2,6 +2,7 @@
 import { Bookmark, Heart, MessageCircle, Play, Send } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, type CSSProperties } from "react";
+import LazyVideo from "./LazyVideo";
 
 /**
  * Instagram-poszt stílusú kártya — a design központi, visszatérő eleme.
@@ -23,6 +24,7 @@ export default function InstaCard({
   priority = false,
   caption = null,
   video = false,
+  videoSrc,
   className = "",
   style = {},
 }: {
@@ -39,6 +41,8 @@ export default function InstaCard({
   caption?: { name: string; style: string } | null;
   /** „Videó” jelzés a fotón. */
   video?: boolean;
+  /** Ha meg van adva, a fotó helyén ez a videó megy (magától, hang nélkül, ismétlődve); az `src` a poszterkép. */
+  videoSrc?: string;
   className?: string;
   style?: CSSProperties;
 }) {
@@ -66,7 +70,9 @@ export default function InstaCard({
 
       {/* Fotó */}
       <div className="relative w-full bg-gray-200" style={{ aspectRatio: ratio }}>
-        {src && (
+        {videoSrc ? (
+          <LazyVideo src={videoSrc} poster={src || undefined} label={alt} className="absolute inset-0 h-full w-full object-cover" />
+        ) : src && (
           <Image
             src={src}
             alt={alt}

@@ -61,10 +61,10 @@ export default function TextsEditor({ initial, info }: { initial: Texts; info: E
               </Field>
             </div>
             <div className="space-y-4">
-              <Field label="Kép (Insta-kártyában)">
-                <MediaField kind="image" value={x.about.imagePath} allowRemove={false} onChange={(p) => p && setAbout({ imagePath: p })} aspectClass="aspect-square" />
-              </Field>
-              <Field label="Kép leírása" htmlFor="a-alt" hint="Képernyőolvasóknak.">
+              <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                Az Insta-kártyában videó megy (álló, hang nélkül). A videó a kódban van, cseréjéhez fejlesztő kell.
+              </p>
+              <Field label="Videó leírása" htmlFor="a-alt" hint="Képernyőolvasóknak.">
                 <input id="a-alt" className={inputCls} value={x.about.imageAlt} onChange={(e) => setAbout({ imageAlt: e.target.value })} />
               </Field>
             </div>

@@ -89,7 +89,7 @@ export function Honeypot({ value, onChange }: { value: string; onChange: (v: str
   return (
     <input
       type="text"
-      // Spamcsapda: ember nem látja és nem tölti ki. A név szándékosan nem „website” / „url”,
+      // Spamcsapda: ember nem látja és nem tölti ki (a robotok a HTML-ből igen). A név szándékosan nem „website” / „url”,
       // mert azt egyes böngészők és jelszókezelők automatikusan kitöltik (→ a valódi üzenet elveszne).
       name="md_hp_7c1"
       tabIndex={-1}
@@ -100,7 +100,9 @@ export function Honeypot({ value, onChange }: { value: string; onChange: (v: str
       data-form-type="other"
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="absolute -left-[9999px] h-0 w-0 opacity-0"
+      // display:none: az automatikus kitöltés (Edge, Chrome) a nem látható mezőket nem tölti ki —
+      // a képernyőn kívülre tolt mezőt viszont igen (ezért veszett el korábban a kapcsolati üzenet).
+      hidden
       aria-hidden="true"
     />
   );

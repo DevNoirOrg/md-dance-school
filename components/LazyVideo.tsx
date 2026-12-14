@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 */
 type Connection = { saveData?: boolean; effectiveType?: string };
 
-export default function LazyVideo({ src, poster, className }: { src: string; poster?: string; className?: string }) {
+export default function LazyVideo({ src, poster, className, label }: { src: string; poster?: string; className?: string; label?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [active, setActive] = useState(false);
 
@@ -39,6 +39,7 @@ export default function LazyVideo({ src, poster, className }: { src: string; pos
       loop
       playsInline
       preload="none"
+      aria-label={label || undefined}
     />
   );
 }

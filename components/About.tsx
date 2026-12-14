@@ -4,7 +4,10 @@ import FadeIn from "./FadeIn";
 import HalftoneDots from "./HalftoneDots";
 import InstaCard from "./InstaCard";
 import type { AboutContent } from "@/lib/content-types";
-import { mediaUrl } from "@/lib/format";
+
+// Az „MD életérzés” kártya videója a kódban van (cseréje: a két fájl felülírása a public mappában).
+const ABOUT_VIDEO = "/md-eleterzes.mp4";
+const ABOUT_POSTER = "/md-eleterzes-poster.jpg";
 
 export const paragraphsOf = (text: string) =>
   text
@@ -54,7 +57,8 @@ export default function About({ about }: { about: AboutContent }) {
               whileHover={{ y: -6, transition: { duration: 0.3 } }}
             >
               <HalftoneDots style={{ bottom: -55, right: -55 }} zIndex={-1} size={170} />
-              <InstaCard src={mediaUrl(about.imagePath)} alt={about.imageAlt} width={380} />
+              {/* Álló (9:16) videó: magától indul, hang nélkül, ismétlődve (public/md-eleterzes.mp4) */}
+              <InstaCard src={ABOUT_POSTER} videoSrc={ABOUT_VIDEO} ratio={9 / 16} alt={about.imageAlt} width={380} />
             </motion.div>
           </FadeIn>
         </div>
