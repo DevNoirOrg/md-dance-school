@@ -103,7 +103,10 @@ const dictionaries: Record<Locale, Dictionary> = {
 
 export const t = (locale: Locale) => dictionaries[locale];
 
-export function alternateLocalePath(pathname: string, locale: Locale): string {
+export function alternateLocalePath(rawPathname: string, locale: Locale): string {
+  // Az előre generált (statikus) főoldalon a usePathname() „/index”-et ad a „/” helyett
+  // (Cache Components) — ebből lett a hibás „/en/index” link. A „/index” végződés a gyökér.
+  const pathname = rawPathname.replace(/\/index$/, "") || "/";
   if (locale === "hu") {
     if (pathname === "/") return "/en";
     if (pathname === "/hirek") return "/en/news";

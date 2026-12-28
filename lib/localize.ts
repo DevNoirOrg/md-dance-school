@@ -62,10 +62,34 @@ export function localizeNews(news: NewsItem[], locale: Locale): NewsItem[] {
   }));
 }
 
+/**
+ * Az órarend-szerkesztő a terem fordítását a saját alakjában menti: `headings: string[]` (oszlopcímek)
+ * és `columns: { title }[][]` (oszloponként az órák). Az oldalon a terem alakja
+ * `columns: { heading, classes: { title }[] }[]` — ezért a kettő nem találkozott, és az oszlopcímek /
+ * órák angolul is magyarul jelentek meg. Itt az oldal alakjára fordítjuk (a régi alak marad).
+ */
+export function roomTranslation(en: unknown): unknown {
+  if (!isRecord(en)) return en;
+  const headings = Array.isArray(en.headings) ? en.headings : null;
+  const columns = Array.isArray(en.columns) ? en.columns : null;
+  if (!headings && !columns?.some(Array.isArray)) return en;
+  const rest = Object.fromEntries(Object.entries(en).filter(([key]) => key !== "headings" && key !== "columns"));
+  const count = Math.max(headings?.length ?? 0, columns?.length ?? 0);
+  return {
+    ...rest,
+    columns: Array.from({ length: count }, (_, i) => {
+      const column = columns?.[i];
+      const classes = Array.isArray(column) ? column : isRecord(column) && Array.isArray(column.classes) ? column.classes : undefined;
+      const heading = headings?.[i] ?? (isRecord(column) ? column.heading : undefined);
+      return { heading, classes };
+    }),
+  };
+}
+
 export function localizeRooms(rooms: Room[], locale: Locale): Room[] {
   if (locale === "hu") return rooms;
   return rooms.map((room) => {
-    const localizedRoom = localize(room, locale);
+    const localizedRoom = localize({ ...room, en: roomTranslation(room.en) as Room["en"] }, locale);
     return {
       ...localizedRoom,
       columns: localizedRoom.columns.map((column) => ({
