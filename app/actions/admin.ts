@@ -9,6 +9,7 @@ import { bodyMediaPaths, sanitizeNewsHtml } from "@/lib/news-html";
 import { assertAdmin } from "@/lib/auth";
 import { CONTENT_TAG } from "@/lib/content";
 import { db } from "@/lib/db";
+import { HOME_NEWS_COUNT } from "@/lib/home-news";
 import { MEDIA_BUCKET, supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { CampContent, CoursesContent, FooterContent, FormOptions, NewsContent, PricesContent, ServicesContent, HeroContent, AboutContent, ScheduleSettings } from "@/lib/content-types";
@@ -326,6 +327,7 @@ const newsSchema = z.object({
   imageAlt: text(200, "Kép leírása"),
   placeholderLabel: text(30, "Helyőrző felirat"),
   format: z.enum(["landscape", "portrait"]),
+  featured: z.boolean().default(false),
   en: z.object({
     title: text(160, "English title"),
     excerpt: text(400, "English short text"),
@@ -344,6 +346,13 @@ export async function saveNews(input: z.input<typeof newsSchema>) {
     let oldBody = "";
     let id = n.id;
     const slug = await uniqueNewsSlug(n.slug, n.title, id);
+    if (n.featured) {
+      const [{ count }] = await db()<{ count: number }[]>`
+        select count(*)::int as count from mdschool.news
+        where featured and (${id ?? null}::uuid is null or id <> ${id ?? null}::uuid)`;
+      if (count >= HOME_NEWS_COUNT)
+        return fail(`Legfeljebb ${HOME_NEWS_COUNT} hír lehet kiemelt, előbb vegyél ki egyet.`);
+    }
     if (id) {
       const [old] = await db()<{ image_path: string | null; body_html: string; translations: { bodyHtml?: string } }[]>`
         select image_path, body_html, translations from mdschool.news where id = ${id}`;
@@ -352,14 +361,14 @@ export async function saveNews(input: z.input<typeof newsSchema>) {
       oldBody = `${old.body_html}\n${old.translations?.bodyHtml ?? ""}`;
       await db()`update mdschool.news set published_on = ${n.publishedOn}, slug = ${slug}, title = ${n.title},
         excerpt = ${n.excerpt}, body_html = ${body}, image_path = ${n.imagePath}, image_alt = ${n.imageAlt || null},
-        placeholder_label = ${n.placeholderLabel}, format = ${n.format}, translations = ${db().json({ ...n.en, bodyHtml: translatedBody })},
+        placeholder_label = ${n.placeholderLabel}, format = ${n.format}, featured = ${n.featured}, translations = ${db().json({ ...n.en, bodyHtml: translatedBody })},
         updated_at = now(), updated_by = ${email} where id = ${id}`;
     } else {
       id = randomUUID();
       await db()`insert into mdschool.news
-        (id, published_on, slug, title, excerpt, body_html, image_path, image_alt, placeholder_label, format, translations, updated_by)
+        (id, published_on, slug, title, excerpt, body_html, image_path, image_alt, placeholder_label, format, featured, translations, updated_by)
         values (${id}, ${n.publishedOn}, ${slug}, ${n.title}, ${n.excerpt}, ${body}, ${n.imagePath},
-          ${n.imageAlt || null}, ${n.placeholderLabel}, ${n.format}, ${db().json({ ...n.en, bodyHtml: translatedBody })}, ${email})`;
+          ${n.imageAlt || null}, ${n.placeholderLabel}, ${n.format}, ${n.featured}, ${db().json({ ...n.en, bodyHtml: translatedBody })}, ${email})`;
     }
     if (oldImage && oldImage !== n.imagePath) await removeMedia(oldImage);
     // a szövegből kikerült feltöltött képek törlése

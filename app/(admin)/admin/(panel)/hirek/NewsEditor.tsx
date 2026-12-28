@@ -9,6 +9,7 @@ import { Button, Card, EditInfoLine, Field, PageHeader, StatusText, inputCls, is
 import type { EditInfo } from "@/lib/admin-data";
 import type { NewsContent, NewsItem } from "@/lib/content-types";
 import { mediaUrl } from "@/lib/format";
+import { HOME_NEWS_COUNT } from "@/lib/home-news";
 import { hasEnglishNews } from "@/lib/localize";
 
 /* eslint-disable @next/next/no-img-element -- admin előnézet */
@@ -24,6 +25,7 @@ type Draft = {
   imageAlt: string;
   placeholderLabel: string;
   format: "landscape" | "portrait";
+  featured: boolean;
   en?: NewsItem["en"];
 };
 
@@ -38,6 +40,7 @@ const toDraft = (n: NewsItem): Draft => ({
   imageAlt: n.imageAlt,
   placeholderLabel: n.placeholderLabel,
   format: n.format,
+  featured: n.featured ?? false,
   en: n.en,
 });
 
@@ -147,6 +150,21 @@ function NewsForm({ initial, onDone, isNew }: { initial: Draft; onDone: () => vo
             />
           </Field>
         </div>
+        <label className={`flex items-start gap-3 rounded-xl border p-3 ${x.featured ? "border-amber-300 bg-amber-50" : "border-slate-200"} ${locale === "en" ? "opacity-60" : "cursor-pointer"}`}>
+          <input
+            type="checkbox"
+            className="mt-0.5 h-4 w-4 accent-amber-500"
+            checked={x.featured}
+            disabled={locale === "en"}
+            onChange={(e) => set("featured", e.target.checked)}
+          />
+          <span>
+            <span className="block text-sm font-bold">★ Kiemelt a főoldalon</span>
+            <span className="block text-xs text-slate-500">
+              A kiemelt hír mindig megjelenik a főoldalon, a többi elé kerül. Legfeljebb {HOME_NEWS_COUNT} hír lehet kiemelt.
+            </span>
+          </span>
+        </label>
         <Field label="Cím" htmlFor={fid("t")}>
           <input id={fid("t")} className={inputCls} value={x.title} onChange={(e) => set("title", e.target.value)} />
         </Field>
@@ -221,7 +239,7 @@ export default function NewsEditor({ news, title, info }: { news: NewsItem[]; ti
     <div className="pb-12">
       <PageHeader
         title="Hírek és események"
-        description="A főoldalon mindig a legfrissebb 4 hír jelenik meg (dátum szerint), mindegyik a saját oldalára visz. Az összes hír a /hirek oldalon van. Mentéskor azonnal frissül."
+        description={`A főoldalon ${HOME_NEWS_COUNT} hír jelenik meg: előbb a ★ kiemeltek, a maradék helyen a legfrissebbek (dátum szerint). Mindegyik a saját oldalára visz. Az összes hír a /hirek oldalon van, dátum szerint. Mentéskor azonnal frissül.`}
       >
         {!creating && (
           <Button variant="primary" onClick={() => setCreating(true)}>
@@ -249,6 +267,7 @@ export default function NewsEditor({ news, title, info }: { news: NewsItem[]; ti
                 imageAlt: "",
                 placeholderLabel: "",
                 format: "landscape",
+                featured: false,
               }}
               onDone={() => setCreating(false)}
             />
@@ -274,7 +293,14 @@ export default function NewsEditor({ news, title, info }: { news: NewsItem[]; ti
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-mono text-[10px] font-bold text-md-teal">{n.dateLabel}</p>
-                  <p className="truncate font-bold">{n.title}</p>
+                  <p className="truncate font-bold">
+                    {n.featured && (
+                      <span className="mr-1 text-amber-500" title="Kiemelt a főoldalon" aria-label="Kiemelt">
+                        ★
+                      </span>
+                    )}
+                    {n.title}
+                  </p>
                   <p className="truncate text-xs text-slate-400">{n.excerpt}</p>
                   {hasEnglishNews(n) && <span className="mt-1 inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-emerald-800">EN</span>}
                 </div>

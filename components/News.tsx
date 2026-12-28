@@ -5,6 +5,7 @@ import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type RefOb
 import HalftoneDots from "./HalftoneDots";
 import InstaCard from "./InstaCard";
 import type { NewsItem } from "@/lib/content-types";
+import { homeNews } from "@/lib/home-news";
 import { mediaUrl } from "@/lib/format";
 import { type Locale } from "@/lib/i18n";
 
@@ -121,8 +122,8 @@ export default function News({ title, news, locale = "hu" }: { title: string; ne
   const mobile = useIsMobile();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const inView = useInView(titleRef, { once: true, margin: "-80px" });
-  // Mindig a 4 legfrissebb hír (a lista már dátum szerint csökkenő sorrendben jön).
-  const items = news.slice(0, 4);
+  // Előbb a kiemelt hírek, a maradék helyen a legfrissebbek (lásd homeNews).
+  const items = homeNews(news);
   if (items.length === 0) return null;
 
   return (

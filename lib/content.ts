@@ -88,10 +88,11 @@ export async function readNews(): Promise<NewsItem[]> {
       image_alt: string | null;
       placeholder_label: string;
       format: "landscape" | "portrait";
+      featured: boolean;
       translations: NewsItem["en"];
     }[]
   >`
-    select id, published_on, slug, title, excerpt, body_html, image_path, image_alt, placeholder_label, format, translations
+    select id, published_on, slug, title, excerpt, body_html, image_path, image_alt, placeholder_label, format, featured, translations
     from mdschool.news order by published_on desc, created_at desc`;
   return rows.map((r) => ({
     id: r.id,
@@ -105,6 +106,7 @@ export async function readNews(): Promise<NewsItem[]> {
     imageAlt: r.image_alt ?? "",
     placeholderLabel: r.placeholder_label,
     format: r.format,
+    featured: r.featured,
     en: r.translations,
   }));
 }

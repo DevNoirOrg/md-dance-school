@@ -85,7 +85,10 @@ export type NewsItem = Localized<{
   excerpt: string;
   /** A hír teljes szövege (szerveroldalon megtisztított HTML). */
   bodyHtml: string;
-}>;
+}> & {
+  /** Kiemelt hír: mindig megjelenik a főoldalon (legfeljebb 4 lehet, lásd HOME_NEWS_COUNT). */
+  featured?: boolean;
+};
 /** A hírek szekció címe a főoldalon (a hírek listája már a mdschool.news táblából jön). */
 export type NewsContent = Localized<{ title: string }>;
 
