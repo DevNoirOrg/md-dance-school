@@ -44,9 +44,10 @@ export default function Teachers({ teachers, locale = "hu" }: { teachers: Teache
   // a relatív pozíciót a [-N/2, N/2] tartományba írja (végtelen körforgás)
   const wrap = (x: number) => (N ? x - N * Math.round(x / N) : 0);
 
-  // Egész számra kerekítve: így mindig egy konkrét kártya van középen (nem két
-  // kártya között), és a látható ablak (lásd HALF_WINDOW) kezdettől helyes.
-  const initialOffset = Math.round((N - 1) / 2);
+  // Betöltéskor az admin lista ELSŐ tanára áll középen (tőle jobbra a 2., 3. …,
+  // balra — a körbeforgás miatt — az utolsók). Egész szám: így mindig egy konkrét
+  // kártya van középen, és a látható ablak (lásd HALF_WINDOW) kezdettől helyes.
+  const initialOffset = 0;
   const [offset, setOffset] = useState(initialOffset); // középső kártya
   const [w, setW] = useState(1200);
   const offsetRef = useRef(initialOffset);
