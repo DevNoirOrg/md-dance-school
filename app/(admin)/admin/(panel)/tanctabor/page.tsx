@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Tánctábor" };
 async function Content() {
   await requireAdmin();
   const [camp, teachers, info] = await Promise.all([getSetting("camp"), readTeachers(), getEditInfo("camp")]);
-  return <CampEditor initial={camp} teacherNames={teachers.map((t) => t.name)} info={info} />;
+  return <CampEditor initial={camp} teachers={teachers.map(({ id, name, style }) => ({ id, name, style }))} info={info} />;
 }
 
 export default function Page() {

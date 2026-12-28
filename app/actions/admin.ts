@@ -246,8 +246,7 @@ const teachersSchema = z.object({
 export async function saveTeachers(input: z.input<typeof teachersSchema>) {
   return run(async (email) => {
     const { teachers } = teachersSchema.parse(input);
-    const names = teachers.map((t) => t.name.toLowerCase());
-    if (new Set(names).size !== names.length) return fail("Két tanárnak nem lehet ugyanaz a neve.");
+    // Azonos név megengedett (pl. ugyanaz a tanár két stílussal): a tábor a tanárokat azonosítóval tárolja.
     const old = await db()<{ id: string; name: string; image_path: string }[]>`select id, name, image_path from mdschool.teachers`;
     await db().begin(async (tx) => {
       await tx`delete from mdschool.teachers`;
@@ -256,7 +255,7 @@ export async function saveTeachers(input: z.input<typeof teachersSchema>) {
                  values (${t.id ?? randomUUID()}, ${t.name}, ${t.style}, ${t.imagePath}, ${t.videoUrl}, ${db().json(t.en ?? {})}, ${sort})`;
       }
     });
-    // Átnevezett tanár: a tánctábor tanárlistájában is átírjuk a nevét.
+    // Átnevezett tanár: a tánctábor régi, név szerinti bejegyzéseiben is átírjuk a nevét.
     const renamed = new Map(
       old.flatMap((o) => {
         const now = teachers.find((t) => t.id === o.id);

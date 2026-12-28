@@ -8,8 +8,13 @@ import MediaField from "@/components/admin/MediaField";
 import { Card, Field, PageHeader, SaveBar, StringListEditor, inputCls, isSame, textareaCls, useSaver } from "@/components/admin/ui";
 import type { EditInfo } from "@/lib/admin-data";
 import type { CampContent } from "@/lib/content-types";
+import { campTeacherIds, findCampTeacher } from "@/lib/camp-teachers";
 
-export default function CampEditor({ initial, teacherNames, info }: { initial: CampContent; teacherNames: string[]; info: EditInfo }) {
+type TeacherOption = { id: string; name: string; style: string };
+
+export default function CampEditor({ initial: raw, teachers, info }: { initial: CampContent; teachers: TeacherOption[]; info: EditInfo }) {
+  // a tábor a tanárokat azonosítóval tárolja (a régi, név szerinti bejegyzéseket itt átírjuk)
+  const [initial] = useState(() => ({ ...raw, teachers: campTeacherIds(raw.teachers, teachers) }));
   const [saved, setSaved] = useState(initial);
   const [v, setV] = useState(initial);
   const { pending, status, save } = useSaver();
@@ -30,7 +35,12 @@ export default function CampEditor({ initial, teacherNames, info }: { initial: C
             <textarea id={`camp-${key}`} rows={rows} className={textareaCls} value={x[key]} onChange={(e) => set(key, e.target.value)} />
           </Field>
         );
-        const allNames = [...teacherNames, ...x.teachers.filter((name) => !teacherNames.includes(name))];
+        // a Tanárok lista, plusz a táborban kiválasztott, de már törölt tanárok (áthúzva)
+        const options = [
+          ...teachers,
+          ...x.teachers.filter((entry) => !findCampTeacher(entry, teachers)).map((entry) => ({ id: entry, name: entry, style: "" })),
+        ];
+        const sameName = (o: TeacherOption) => teachers.filter((t) => t.name === o.name).length > 1;
         return (
       <div className="space-y-6">
         <Card title="Fejléc">
@@ -128,22 +138,24 @@ export default function CampEditor({ initial, teacherNames, info }: { initial: C
 
         <Card title="Tánctanáraink" description="Kattints a nevekre: a kiválasztottak jelennek meg (a kiválasztás sorrendjében). Fotó és videó link: Tanárok menüpont.">
           <div className="flex flex-wrap gap-2">
-            {allNames.map((n) => {
-              const i = x.teachers.indexOf(n);
-              const missing = !teacherNames.includes(n);
+            {options.map((o) => {
+              const i = x.teachers.indexOf(o.id);
+              const missing = !teachers.some((t) => t.id === o.id);
               return (
                 <button
-                  key={n}
+                  key={o.id}
                   type="button"
                   disabled={locale === "en"}
-                  onClick={() => set("teachers", i >= 0 ? x.teachers.filter((name) => name !== n) : [...x.teachers, n])}
+                  onClick={() => set("teachers", i >= 0 ? x.teachers.filter((id) => id !== o.id) : [...x.teachers, o.id])}
                   className={`rounded-full px-4 py-2 text-sm font-bold transition-colors ${
                     i >= 0 ? "bg-ink text-white" : "bg-slate-100 text-slate-500 hover:text-ink"
                   } ${missing ? "line-through" : ""}`}
                   title={missing ? "Ez a tanár már nincs a Tanárok listában" : undefined}
                 >
                   {i >= 0 && <span className="mr-1.5 text-md-cyan">{i + 1}.</span>}
-                  {n}
+                  {o.name}
+                  {/* azonos nevű tanároknál a stílus különbözteti meg őket */}
+                  {sameName(o) && o.style && <span className="ml-1.5 font-semibold opacity-60">· {o.style}</span>}
                 </button>
               );
             })}

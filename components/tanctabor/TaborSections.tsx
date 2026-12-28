@@ -10,6 +10,7 @@ import type { CampContent, Teacher } from "@/lib/content-types";
 import { mediaUrl } from "@/lib/format";
 import LanguageSwitch from "../LanguageSwitch";
 import LazyVideo from "../LazyVideo";
+import { campTeachers } from "@/lib/camp-teachers";
 import { t, type Locale } from "@/lib/i18n";
 
 /* A tánctábor oldal szekciói — a tartalom az adminban szerkeszthető (Tánctábor menüpont). */
@@ -300,7 +301,7 @@ const ROTATE = [-2, 1.5, -1.5, 2, -1];
 
 export function TaborTeachers({ camp, teachers, locale = "hu" }: { camp: CampContent; teachers: Teacher[]; locale?: Locale }) {
   // A tábor tanárai a Tanárok listából (fotó, Insta-videó link), a táborban megadott sorrendben.
-  const list = camp.teachers.map((name) => teachers.find((t) => t.name === name)).filter((t): t is Teacher => !!t);
+  const list = campTeachers(camp.teachers, teachers);
   if (list.length === 0) return null;
 
   return (
