@@ -94,6 +94,14 @@ export default function Footer({ footer, locale = "hu" }: { footer: FooterConten
             {t(locale).common.cookieSettings}
           </a>
         </div>
+
+        {/* Készítő */}
+        <p className="relative mx-auto mt-6 max-w-6xl text-left text-[11px] text-gray-500">
+          {locale === "en" ? "Website by " : "Weboldal: "}
+          <a href={locale === "en" ? "https://devnoir.hu/en" : "https://devnoir.hu"} target="_blank" rel="noopener" className="transition-colors hover:text-black">
+            DevNoir
+          </a>
+        </p>
       </footer>
     </>
   );
